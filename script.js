@@ -34,6 +34,172 @@ themeToggle.addEventListener('click', () => {
     updateChartsTheme(newTheme);
 });
 
+// Notification System
+const notificationBtn = document.getElementById('notificationBtn');
+const notificationPanel = document.getElementById('notificationPanel');
+const notificationList = document.getElementById('notificationList');
+const notificationBadge = document.getElementById('notificationBadge');
+const markAllReadBtn = document.getElementById('markAllRead');
+
+// Sample notifications data
+let notifications = [
+    {
+        id: 1,
+        type: 'success',
+        icon: 'fa-check-circle',
+        message: 'Votre commande #1234 a été livrée avec succès',
+        time: 'Il y a 5 minutes',
+        unread: true
+    },
+    {
+        id: 2,
+        type: 'info',
+        icon: 'fa-user-plus',
+        message: '3 nouveaux utilisateurs se sont inscrits aujourd\'hui',
+        time: 'Il y a 1 heure',
+        unread: true
+    },
+    {
+        id: 3,
+        type: 'warning',
+        icon: 'fa-exclamation-triangle',
+        message: 'Stock faible pour le produit "Écouteurs Bluetooth"',
+        time: 'Il y a 2 heures',
+        unread: true
+    },
+    {
+        id: 4,
+        type: 'info',
+        icon: 'fa-star',
+        message: 'Vous avez reçu un nouvel avis 5 étoiles',
+        time: 'Il y a 3 heures',
+        unread: false
+    },
+    {
+        id: 5,
+        type: 'success',
+        icon: 'fa-dollar-sign',
+        message: 'Paiement de 1,234€ reçu avec succès',
+        time: 'Hier',
+        unread: false
+    }
+];
+
+// Render notifications
+function renderNotifications() {
+    if (notifications.length === 0) {
+        notificationList.innerHTML = `
+            <div class="no-notifications">
+                <i class="fas fa-bell-slash"></i>
+                <p>Aucune notification</p>
+            </div>
+        `;
+        return;
+    }
+
+    notificationList.innerHTML = notifications.map(notif => `
+        <div class="notification-item ${notif.unread ? 'unread' : ''}" data-id="${notif.id}">
+            <div class="notification-content">
+                <div class="notification-icon ${notif.type}">
+                    <i class="fas ${notif.icon}"></i>
+                </div>
+                <div class="notification-text">
+                    <p>${notif.message}</p>
+                    <span class="notification-time">${notif.time}</span>
+                    <div class="notification-actions">
+                        <button class="notification-delete" data-id="${notif.id}" title="Supprimer">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+
+    // Update badge
+    updateBadge();
+    
+    // Add event listeners to notifications
+    addNotificationEventListeners();
+}
+
+// Update badge count
+function updateBadge() {
+    const unreadCount = notifications.filter(n => n.unread).length;
+    if (unreadCount > 0) {
+        notificationBadge.textContent = unreadCount;
+        notificationBadge.classList.remove('hidden');
+    } else {
+        notificationBadge.classList.add('hidden');
+    }
+}
+
+// Add event listeners to notification items
+function addNotificationEventListeners() {
+    // Mark as read on click
+    document.querySelectorAll('.notification-item').forEach(item => {
+        item.addEventListener('click', (e) => {
+            if (!e.target.closest('.notification-delete')) {
+                const id = parseInt(item.dataset.id);
+                markAsRead(id);
+            }
+        });
+    });
+
+    // Delete notification
+    document.querySelectorAll('.notification-delete').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = parseInt(btn.dataset.id);
+            deleteNotification(id);
+        });
+    });
+}
+
+// Mark notification as read
+function markAsRead(id) {
+    const notification = notifications.find(n => n.id === id);
+    if (notification && notification.unread) {
+        notification.unread = false;
+        renderNotifications();
+    }
+}
+
+// Mark all as read
+function markAllAsRead() {
+    notifications.forEach(n => n.unread = false);
+    renderNotifications();
+}
+
+// Delete notification
+function deleteNotification(id) {
+    notifications = notifications.filter(n => n.id !== id);
+    renderNotifications();
+}
+
+// Toggle notification panel
+notificationBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    notificationPanel.classList.toggle('active');
+    notificationBtn.classList.toggle('active');
+});
+
+// Mark all as read
+markAllReadBtn.addEventListener('click', () => {
+    markAllAsRead();
+});
+
+// Close panel when clicking outside
+document.addEventListener('click', (e) => {
+    if (!notificationPanel.contains(e.target) && !notificationBtn.contains(e.target)) {
+        notificationPanel.classList.remove('active');
+        notificationBtn.classList.remove('active');
+    }
+});
+
+// Initialize notifications
+renderNotifications();
+
 // Menu Toggle for Mobile
 const menuToggle = document.getElementById('menuToggle');
 const sidebar = document.querySelector('.sidebar');
