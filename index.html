@@ -57,10 +57,27 @@
                     <button class="theme-toggle" id="themeToggle" title="Changer de thème">
                         <i class="fas fa-moon"></i>
                     </button>
-                    <button class="notification-btn">
-                        <i class="fas fa-bell"></i>
-                        <span class="badge">3</span>
-                    </button>
+                    <div class="notification-wrapper">
+                        <button class="notification-btn" id="notificationBtn">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge" id="notificationBadge">3</span>
+                        </button>
+                        <!-- Notification Panel -->
+                        <div class="notification-panel" id="notificationPanel">
+                            <div class="notification-header">
+                                <h3>Notifications</h3>
+                                <button class="mark-all-read" id="markAllRead">
+                                    <i class="fas fa-check-double"></i> Tout marquer comme lu
+                                </button>
+                            </div>
+                            <div class="notification-list" id="notificationList">
+                                <!-- Notifications will be added dynamically -->
+                            </div>
+                            <div class="notification-footer">
+                                <a href="#" class="view-all-notifications">Voir toutes les notifications</a>
+                            </div>
+                        </div>
+                    </div>
                     <div class="user-profile">
                         <img src="https://ui-avatars.com/api/?name=John+Doe&background=667eea&color=fff" alt="User">
                         <span>John Doe</span>
