@@ -22,12 +22,33 @@
     --gray-900: #111827;
     --sidebar-width: 260px;
     --header-height: 70px;
+    
+    /* Theme colors */
+    --bg-primary: #f9fafb;
+    --bg-secondary: #ffffff;
+    --text-primary: #1f2937;
+    --text-secondary: #4b5563;
+    --border-color: #e5e7eb;
+}
+
+/* Dark Theme */
+body[data-theme="dark"] {
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --border-color: #334155;
+    --gray-50: #1e293b;
+    --gray-100: #334155;
+    --gray-200: #475569;
+    --gray-300: #64748b;
 }
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: var(--gray-50);
-    color: var(--gray-800);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .dashboard {
@@ -105,7 +126,7 @@ body {
 
 /* Header */
 .header {
-    background: white;
+    background: var(--bg-secondary);
     height: var(--header-height);
     display: flex;
     align-items: center;
@@ -115,6 +136,7 @@ body {
     position: sticky;
     top: 0;
     z-index: 100;
+    transition: background-color 0.3s ease;
 }
 
 .header-left {
@@ -135,7 +157,7 @@ body {
 .header h1 {
     font-size: 24px;
     font-weight: 600;
-    color: var(--gray-800);
+    color: var(--text-primary);
 }
 
 .header-right {
@@ -148,9 +170,10 @@ body {
     display: flex;
     align-items: center;
     gap: 10px;
-    background: var(--gray-100);
+    background: var(--bg-primary);
     padding: 8px 16px;
     border-radius: 8px;
+    transition: background-color 0.3s ease;
 }
 
 .search-box i {
@@ -162,7 +185,27 @@ body {
     background: none;
     outline: none;
     width: 200px;
-    color: var(--gray-800);
+    color: var(--text-primary);
+}
+
+.theme-toggle {
+    background: var(--bg-primary);
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.theme-toggle:hover {
+    background: var(--gray-200);
+    color: var(--text-primary);
 }
 
 .notification-btn {
@@ -207,14 +250,14 @@ body {
 }
 
 .stat-card {
-    background: white;
+    background: var(--bg-secondary);
     border-radius: 12px;
     padding: 24px;
     display: flex;
     align-items: center;
     gap: 20px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
 }
 
 .stat-card:hover {
@@ -240,7 +283,7 @@ body {
 
 .stat-details h3 {
     font-size: 14px;
-    color: var(--gray-600);
+    color: var(--text-secondary);
     font-weight: 500;
     margin-bottom: 8px;
 }
@@ -248,7 +291,7 @@ body {
 .stat-number {
     font-size: 28px;
     font-weight: 700;
-    color: var(--gray-800);
+    color: var(--text-primary);
     margin-bottom: 8px;
 }
 
@@ -274,10 +317,11 @@ body {
 }
 
 .chart-card {
-    background: white;
+    background: var(--bg-secondary);
     border-radius: 12px;
     padding: 24px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    transition: background-color 0.3s ease;
 }
 
 .chart-header {
@@ -290,16 +334,17 @@ body {
 .chart-header h3 {
     font-size: 18px;
     font-weight: 600;
-    color: var(--gray-800);
+    color: var(--text-primary);
 }
 
 .chart-filter {
     padding: 6px 12px;
-    border: 1px solid var(--gray-300);
+    border: 1px solid var(--border-color);
     border-radius: 6px;
-    background: white;
-    color: var(--gray-700);
+    background: var(--bg-primary);
+    color: var(--text-primary);
     cursor: pointer;
+    transition: all 0.3s ease;
 }
 
 .chart-content {
@@ -309,10 +354,11 @@ body {
 /* Activity Section */
 .activity-section {
     margin: 0 30px 30px;
-    background: white;
+    background: var(--bg-secondary);
     border-radius: 12px;
     padding: 24px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    transition: background-color 0.3s ease;
 }
 
 .section-header {
@@ -325,7 +371,7 @@ body {
 .section-header h3 {
     font-size: 18px;
     font-weight: 600;
-    color: var(--gray-800);
+    color: var(--text-primary);
 }
 
 .view-all {
@@ -351,7 +397,7 @@ body {
 }
 
 .activity-item:hover {
-    background: var(--gray-50);
+    background: var(--bg-primary);
 }
 
 .activity-icon {
@@ -372,7 +418,7 @@ body {
 
 .activity-details p {
     font-size: 14px;
-    color: var(--gray-800);
+    color: var(--text-primary);
     margin-bottom: 4px;
 }
 

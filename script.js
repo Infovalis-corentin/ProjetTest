@@ -1,3 +1,39 @@
+// Theme Switcher
+const themeToggle = document.getElementById('themeToggle');
+const body = document.body;
+const themeIcon = themeToggle.querySelector('i');
+
+// Check for saved theme preference or default to 'light'
+const currentTheme = localStorage.getItem('theme') || 'light';
+body.setAttribute('data-theme', currentTheme);
+
+// Update icon based on current theme
+if (currentTheme === 'dark') {
+    themeIcon.classList.remove('fa-moon');
+    themeIcon.classList.add('fa-sun');
+}
+
+// Toggle theme
+themeToggle.addEventListener('click', () => {
+    const theme = body.getAttribute('data-theme');
+    const newTheme = theme === 'light' ? 'dark' : 'light';
+    
+    body.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    
+    // Update icon
+    if (newTheme === 'dark') {
+        themeIcon.classList.remove('fa-moon');
+        themeIcon.classList.add('fa-sun');
+    } else {
+        themeIcon.classList.remove('fa-sun');
+        themeIcon.classList.add('fa-moon');
+    }
+    
+    // Update charts colors for dark theme
+    updateChartsTheme(newTheme);
+});
+
 // Menu Toggle for Mobile
 const menuToggle = document.getElementById('menuToggle');
 const sidebar = document.querySelector('.sidebar');
@@ -14,6 +50,21 @@ document.addEventListener('click', (e) => {
         }
     }
 });
+
+// Get initial theme colors
+function getThemeColors() {
+    const theme = body.getAttribute('data-theme');
+    const isDark = theme === 'dark';
+    return {
+        gridColor: isDark ? '#334155' : '#f3f4f6',
+        textColor: isDark ? '#cbd5e1' : '#9ca3af',
+        tooltipBg: isDark ? '#1e293b' : '#fff',
+        tooltipText: isDark ? '#f1f5f9' : '#1f2937',
+        tooltipBorder: isDark ? '#475569' : '#e5e7eb'
+    };
+}
+
+let themeColors = getThemeColors();
 
 // Sales Chart
 const salesCtx = document.getElementById('salesChart').getContext('2d');
@@ -43,10 +94,10 @@ const salesChart = new Chart(salesCtx, {
                 display: false
             },
             tooltip: {
-                backgroundColor: '#fff',
-                titleColor: '#1f2937',
-                bodyColor: '#4b5563',
-                borderColor: '#e5e7eb',
+                backgroundColor: themeColors.tooltipBg,
+                titleColor: themeColors.tooltipText,
+                bodyColor: themeColors.textColor,
+                borderColor: themeColors.tooltipBorder,
                 borderWidth: 1,
                 padding: 12,
                 displayColors: false,
@@ -61,11 +112,11 @@ const salesChart = new Chart(salesCtx, {
             y: {
                 beginAtZero: true,
                 grid: {
-                    color: '#f3f4f6',
+                    color: themeColors.gridColor,
                     drawBorder: false
                 },
                 ticks: {
-                    color: '#9ca3af',
+                    color: themeColors.textColor,
                     callback: function(value) {
                         return value.toLocaleString('fr-FR') + '€';
                     }
@@ -77,7 +128,7 @@ const salesChart = new Chart(salesCtx, {
                     drawBorder: false
                 },
                 ticks: {
-                    color: '#9ca3af'
+                    color: themeColors.textColor
                 }
             }
         }
@@ -113,14 +164,15 @@ const categoryChart = new Chart(categoryCtx, {
                     usePointStyle: true,
                     font: {
                         size: 12
-                    }
+                    },
+                    color: themeColors.textColor
                 }
             },
             tooltip: {
-                backgroundColor: '#fff',
-                titleColor: '#1f2937',
-                bodyColor: '#4b5563',
-                borderColor: '#e5e7eb',
+                backgroundColor: themeColors.tooltipBg,
+                titleColor: themeColors.tooltipText,
+                bodyColor: themeColors.textColor,
+                borderColor: themeColors.tooltipBorder,
                 borderWidth: 1,
                 padding: 12,
                 callbacks: {
@@ -170,3 +222,31 @@ navItems.forEach(item => {
         item.classList.add('active');
     });
 });
+
+// Update charts theme
+function updateChartsTheme(theme) {
+    const isDark = theme === 'dark';
+    const gridColor = isDark ? '#334155' : '#f3f4f6';
+    const textColor = isDark ? '#cbd5e1' : '#9ca3af';
+    const tooltipBg = isDark ? '#1e293b' : '#fff';
+    const tooltipText = isDark ? '#f1f5f9' : '#1f2937';
+    const tooltipBorder = isDark ? '#475569' : '#e5e7eb';
+    
+    // Update sales chart
+    salesChart.options.scales.y.grid.color = gridColor;
+    salesChart.options.scales.y.ticks.color = textColor;
+    salesChart.options.scales.x.ticks.color = textColor;
+    salesChart.options.plugins.tooltip.backgroundColor = tooltipBg;
+    salesChart.options.plugins.tooltip.titleColor = tooltipText;
+    salesChart.options.plugins.tooltip.bodyColor = textColor;
+    salesChart.options.plugins.tooltip.borderColor = tooltipBorder;
+    salesChart.update();
+    
+    // Update category chart
+    categoryChart.options.plugins.legend.labels.color = textColor;
+    categoryChart.options.plugins.tooltip.backgroundColor = tooltipBg;
+    categoryChart.options.plugins.tooltip.titleColor = tooltipText;
+    categoryChart.options.plugins.tooltip.bodyColor = textColor;
+    categoryChart.options.plugins.tooltip.borderColor = tooltipBorder;
+    categoryChart.update();
+}
