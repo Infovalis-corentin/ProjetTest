@@ -78,9 +78,9 @@
                             </div>
                         </div>
                     </div>
-                    <div class="user-profile">
-                        <img src="https://ui-avatars.com/api/?name=John+Doe&background=667eea&color=fff" alt="User">
-                        <span>John Doe</span>
+                    <div class="user-profile" id="userProfileBtn" title="Modifier le profil">
+                        <img id="headerAvatar" src="https://ui-avatars.com/api/?name=John+Doe&background=667eea&color=fff" alt="User">
+                        <span id="headerUserName">John Doe</span>
                     </div>
                 </div>
             </header>
@@ -211,6 +211,51 @@
                 </div>
             </div>
         </main>
+    </div>
+
+    <!-- Profile Modal -->
+    <div class="modal-overlay" id="profileModalOverlay">
+        <div class="modal" id="profileModal">
+            <div class="modal-header">
+                <h2><i class="fas fa-user-edit"></i> Modifier le profil</h2>
+                <button class="modal-close" id="profileModalClose">&times;</button>
+            </div>
+            <form id="profileForm" class="modal-body">
+                <div class="profile-avatar-section">
+                    <img id="profileAvatarPreview" src="https://ui-avatars.com/api/?name=John+Doe&background=667eea&color=fff" alt="Avatar">
+                </div>
+                <div class="form-group">
+                    <label for="profileFirstName"><i class="fas fa-user"></i> Prénom</label>
+                    <input type="text" id="profileFirstName" placeholder="Votre prénom" required>
+                    <span class="form-error" id="firstNameError"></span>
+                </div>
+                <div class="form-group">
+                    <label for="profileLastName"><i class="fas fa-user"></i> Nom</label>
+                    <input type="text" id="profileLastName" placeholder="Votre nom" required>
+                    <span class="form-error" id="lastNameError"></span>
+                </div>
+                <div class="form-group">
+                    <label for="profileEmail"><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" id="profileEmail" placeholder="votre@email.com">
+                    <span class="form-error" id="emailError"></span>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-palette"></i> Couleur de l'avatar</label>
+                    <div class="color-picker">
+                        <button type="button" class="color-option" data-color="667eea" style="background:#667eea"></button>
+                        <button type="button" class="color-option" data-color="48bb78" style="background:#48bb78"></button>
+                        <button type="button" class="color-option" data-color="ed8936" style="background:#ed8936"></button>
+                        <button type="button" class="color-option" data-color="9f7aea" style="background:#9f7aea"></button>
+                        <button type="button" class="color-option" data-color="f56565" style="background:#f56565"></button>
+                        <button type="button" class="color-option" data-color="4299e1" style="background:#4299e1"></button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="profileCancelBtn">Annuler</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Enregistrer</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

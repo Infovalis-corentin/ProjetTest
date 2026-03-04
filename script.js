@@ -416,3 +416,197 @@ function updateChartsTheme(theme) {
     categoryChart.options.plugins.tooltip.borderColor = tooltipBorder;
     categoryChart.update();
 }
+
+// =============================================
+// User Profile Management
+// =============================================
+
+const profileModalOverlay = document.getElementById('profileModalOverlay');
+const profileModal = document.getElementById('profileModal');
+const profileForm = document.getElementById('profileForm');
+const profileModalClose = document.getElementById('profileModalClose');
+const profileCancelBtn = document.getElementById('profileCancelBtn');
+const userProfileBtn = document.getElementById('userProfileBtn');
+
+const profileFirstName = document.getElementById('profileFirstName');
+const profileLastName = document.getElementById('profileLastName');
+const profileEmail = document.getElementById('profileEmail');
+const profileAvatarPreview = document.getElementById('profileAvatarPreview');
+const headerAvatar = document.getElementById('headerAvatar');
+const headerUserName = document.getElementById('headerUserName');
+
+let selectedAvatarColor = '667eea';
+
+// Default profile
+const defaultProfile = {
+    firstName: 'John',
+    lastName: 'Doe',
+    email: '',
+    avatarColor: '667eea'
+};
+
+// Load profile from localStorage
+function loadProfile() {
+    const saved = localStorage.getItem('userProfile');
+    return saved ? JSON.parse(saved) : { ...defaultProfile };
+}
+
+// Save profile to localStorage
+function saveProfile(profile) {
+    localStorage.setItem('userProfile', JSON.stringify(profile));
+}
+
+// Build avatar URL from name & color
+function getAvatarUrl(firstName, lastName, color) {
+    const name = encodeURIComponent((firstName + '+' + lastName).trim());
+    return `https://ui-avatars.com/api/?name=${name}&background=${color}&color=fff`;
+}
+
+// Apply profile data to the UI (header)
+function applyProfileToUI(profile) {
+    const fullName = (profile.firstName + ' ' + profile.lastName).trim();
+    headerUserName.textContent = fullName || 'Utilisateur';
+    const avatarUrl = getAvatarUrl(profile.firstName, profile.lastName, profile.avatarColor);
+    headerAvatar.src = avatarUrl;
+}
+
+// Fill modal form with current profile
+function fillProfileForm(profile) {
+    profileFirstName.value = profile.firstName;
+    profileLastName.value = profile.lastName;
+    profileEmail.value = profile.email;
+    selectedAvatarColor = profile.avatarColor;
+    updateAvatarPreview();
+    highlightSelectedColor();
+    clearFormErrors();
+}
+
+// Update avatar preview inside modal
+function updateAvatarPreview() {
+    const fn = profileFirstName.value || 'U';
+    const ln = profileLastName.value || '';
+    profileAvatarPreview.src = getAvatarUrl(fn, ln, selectedAvatarColor);
+}
+
+// Highlight selected color button
+function highlightSelectedColor() {
+    document.querySelectorAll('.color-option').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.color === selectedAvatarColor);
+    });
+}
+
+// Clear validation errors
+function clearFormErrors() {
+    document.querySelectorAll('.form-error').forEach(el => el.textContent = '');
+    document.querySelectorAll('.form-group input').forEach(el => el.classList.remove('invalid'));
+}
+
+// Validate form and return errors object (empty = valid)
+function validateProfileForm() {
+    const errors = {};
+    const fn = profileFirstName.value.trim();
+    const ln = profileLastName.value.trim();
+    const email = profileEmail.value.trim();
+
+    if (!fn) errors.firstName = 'Le prénom est requis.';
+    else if (fn.length < 2) errors.firstName = 'Le prénom doit contenir au moins 2 caractères.';
+
+    if (!ln) errors.lastName = 'Le nom est requis.';
+    else if (ln.length < 2) errors.lastName = 'Le nom doit contenir au moins 2 caractères.';
+
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errors.email = 'Adresse email invalide.';
+    }
+    return errors;
+}
+
+// Show validation errors on the form
+function showFormErrors(errors) {
+    clearFormErrors();
+    if (errors.firstName) {
+        document.getElementById('firstNameError').textContent = errors.firstName;
+        profileFirstName.classList.add('invalid');
+    }
+    if (errors.lastName) {
+        document.getElementById('lastNameError').textContent = errors.lastName;
+        profileLastName.classList.add('invalid');
+    }
+    if (errors.email) {
+        document.getElementById('emailError').textContent = errors.email;
+        profileEmail.classList.add('invalid');
+    }
+}
+
+// Open modal
+function openProfileModal() {
+    const profile = loadProfile();
+    fillProfileForm(profile);
+    profileModalOverlay.classList.add('active');
+}
+
+// Close modal
+function closeProfileModal() {
+    profileModalOverlay.classList.remove('active');
+}
+
+// --- Event listeners ---
+
+// Open on header avatar click
+userProfileBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openProfileModal();
+});
+
+// Close buttons
+profileModalClose.addEventListener('click', closeProfileModal);
+profileCancelBtn.addEventListener('click', closeProfileModal);
+
+// Close on overlay click (outside modal)
+profileModalOverlay.addEventListener('click', (e) => {
+    if (e.target === profileModalOverlay) closeProfileModal();
+});
+
+// Close on Escape key
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && profileModalOverlay.classList.contains('active')) {
+        closeProfileModal();
+    }
+});
+
+// Color picker
+document.querySelectorAll('.color-option').forEach(btn => {
+    btn.addEventListener('click', () => {
+        selectedAvatarColor = btn.dataset.color;
+        highlightSelectedColor();
+        updateAvatarPreview();
+    });
+});
+
+// Live avatar preview when typing name
+profileFirstName.addEventListener('input', updateAvatarPreview);
+profileLastName.addEventListener('input', updateAvatarPreview);
+
+// Form submit
+profileForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const errors = validateProfileForm();
+    if (Object.keys(errors).length > 0) {
+        showFormErrors(errors);
+        return;
+    }
+    const profile = {
+        firstName: profileFirstName.value.trim(),
+        lastName: profileLastName.value.trim(),
+        email: profileEmail.value.trim(),
+        avatarColor: selectedAvatarColor
+    };
+    saveProfile(profile);
+    applyProfileToUI(profile);
+    closeProfileModal();
+});
+
+// Initialize profile on page load
+(function initProfile() {
+    const profile = loadProfile();
+    applyProfileToUI(profile);
+})();
